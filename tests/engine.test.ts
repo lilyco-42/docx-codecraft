@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseDocxBuffer, renderDocxWithHighlights } from '../src/core/ooxml';
 import { createSampleDocx } from '../src/core/sampleDocx';
 import { tokenizeLine } from '../src/core/tokenizer';
+import { buildWordClipboardHtml } from '../src/core/wordHtml';
 
 describe('DocxCodeCraft core engine', () => {
   it('detects C51, Python, and Rust blocks in sample docx and renders valid docx bytes', async () => {
@@ -33,6 +34,29 @@ describe('DocxCodeCraft core engine', () => {
     expect(byText['P1']).toBe('sfrMacro');
     expect(byText['0']).toBe('number');
     expect(tokens.some((t) => t.kind === 'comment' && t.text.includes('低电平点亮'))).toBe(true);
+  });
+
+  it('generates Word/WPS-compatible inline-styled HTML table for clipboard paste', () => {
+    const html = buildWordClipboardHtml(
+      {
+        code: '#include <REGX52.H>\nvoid main() {\n    P1 = 0xFE;\n}',
+        language: 'c51',
+        label: 'C51 · 点亮 LED',
+      },
+      {
+        themeId: 'vscode-light',
+        showLineNumbers: true,
+        showHeader: true,
+        fontSizePt: 9,
+        collapseEmptyLines: true,
+      },
+    );
+    expect(html).toContain('<!--StartFragment-->');
+    expect(html).toContain('bgcolor="#F6F8FA"');
+    expect(html).toContain('border-left:3pt solid #0969DA');
+    expect(html).toContain('C51&nbsp;·&nbsp;点亮&nbsp;LED');
+    expect(html).toContain('&nbsp;&nbsp;&nbsp;&nbsp;'); // preserves 4-space indent
+    expect(html).toContain('#0070C1'); // P1 SFR semantic highlight
   });
 
   it('handles real 单片机技术实训报告.docx end-to-end preserving images and detecting all code blocks', async () => {
