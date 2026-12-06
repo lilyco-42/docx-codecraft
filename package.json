@@ -1,0 +1,24 @@
+{
+  "name": "docx-codecraft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first .docx batch code block detector & LSP-style IDE card syntax highlighter (Web + CLI)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}
